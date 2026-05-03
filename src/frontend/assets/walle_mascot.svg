@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="WALLE mascot">
+  <title>WALLE friendly shopping cart mascot</title>
+  <g fill="#FFC220" stroke="#FFC220" stroke-linecap="round" stroke-width="2.4">
+    <circle cx="92" cy="22" r="3" stroke="none" />
+    <line x1="92" y1="12" x2="92" y2="16" />
+    <line x1="92" y1="28" x2="92" y2="32" />
+    <line x1="82" y1="22" x2="86" y2="22" />
+    <line x1="98" y1="22" x2="102" y2="22" />
+    <line x1="85" y1="15" x2="88" y2="18" />
+    <line x1="96" y1="26" x2="99" y2="29" />
+  </g>
+
+  <path d="M 16 36 L 28 36 L 34 50"
+        stroke="#0071CE" stroke-width="4" stroke-linecap="round"
+        stroke-linejoin="round" fill="none" />
+
+  <path d="M 30 50 L 92 50 L 86 88 L 38 88 Z"
+        fill="#E8F2FB" stroke="#0071CE" stroke-width="4" stroke-linejoin="round" />
+
+  <circle cx="51" cy="65" r="3.5" fill="#1B2A3A" />
+  <circle cx="73" cy="65" r="3.5" fill="#1B2A3A" />
+
+  <path d="M 48 75 Q 62 84 76 75"
+        stroke="#1B2A3A" stroke-width="3" stroke-linecap="round" fill="none" />
+
+  <circle cx="46" cy="98" r="6" fill="#0071CE" />
+  <circle cx="80" cy="98" r="6" fill="#0071CE" />
+  <circle cx="46" cy="98" r="2.4" fill="#FFFFFF" />
+  <circle cx="80" cy="98" r="2.4" fill="#FFFFFF" />
+</svg>

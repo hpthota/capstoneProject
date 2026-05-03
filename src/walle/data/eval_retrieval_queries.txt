@@ -1,0 +1,6 @@
+# Policy-heavy queries for Phase 4 retrieval comparison (subset of canonical themes)
+Can I return a sale item?
+How long does a refund take to process?
+What is the standard return window for online purchases?
+My package says delivered but I never received it — what should I do?
+Can I cancel an order after it ships?

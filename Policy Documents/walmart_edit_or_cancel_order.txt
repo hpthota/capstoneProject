@@ -1,0 +1,38 @@
+Title: Edit or Cancel an Order
+Source: https://www.walmart.com/help/article/edit-or-cancel-an-order/2c7e3d99812044f8aaa65aee0eae3d1c
+
+Customers can edit or request cancellation for most items before shipment in Purchase History.
+
+Edit window and cutoff:
+- The time available to edit depends on scheduled pickup or delivery time.
+- This cutoff time is shown in Purchase History.
+- For most pickup and delivery orders, cutoff is around 3 hours before scheduled time.
+- Some test stores allow edits up to 2 hours before pickup.
+- Once cutoff passes, no further edits can be made.
+
+During edit window, customers can:
+- Add or remove items.
+- Increase or decrease quantities.
+- Allow or disallow substitutions.
+
+For items sold by Walmart, edits may affect order totals and order fees:
+- Orders under $35 may be charged shipping, delivery, or pickup fees.
+- If edits make item totals exceed $35 for items sold by Walmart, those fees may be removed.
+
+Other changes available while order is being prepared (items sold by Walmart):
+- Reschedule timeslot.
+- Choose a different store location.
+- Edit shipping address.
+- Change payment method.
+
+Reschedule note:
+- An order can only be rescheduled once.
+- If delivery is delayed, customer may receive an option to switch to pickup within the next 24 hours.
+- If switched to pickup, delivery fee and tip are refunded.
+
+Cancel an order:
+- In Purchase History, customers can find the order and select Request Cancellation, if available.
+
+When edit/cancel options may be unavailable:
+- Marketplace seller orders may not be cancelable.
+- If edit or cancel is unavailable, customers can return most items after receiving them according to return policies.

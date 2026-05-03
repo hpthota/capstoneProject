@@ -1,0 +1,74 @@
+{
+  "generated_at_utc": "2026-05-02T05:36:44.721859+00:00",
+  "python": "/Users/h0t01cp/Documents/IITM Agentic AI/Capstone/capstoneProject/.venv/bin/python",
+  "full_mode": false,
+  "checked_live_endpoints": false,
+  "totals": {
+    "total_checks": 2,
+    "passed": 2,
+    "failed": 0
+  },
+  "checks": [
+    {
+      "name": "phase3to6_smoke_suite",
+      "passed": true,
+      "return_code": 0,
+      "duration_s": 30.763,
+      "command": "PYTHONPATH=src '/Users/h0t01cp/Documents/IITM Agentic AI/Capstone/capstoneProject/.venv/bin/python' -m unittest src.tests.test_phase3to6_regression_smoke -v",
+      "cwd": "/Users/h0t01cp/Documents/IITM Agentic AI/Capstone/capstoneProject",
+      "output_tail": [
+        "ok",
+        "test_phase5_tool_metadata_and_feedback_eligibility (src.tests.test_phase3to6_regression_smoke.TestPhase3To6RegressionSmoke.test_phase5_tool_metadata_and_feedback_eligibility) ... safety_classifier: LLM call failed: Connection error.",
+        "ok",
+        "test_phase6_memory_continuity_in_system_context (src.tests.test_phase3to6_regression_smoke.TestPhase3To6RegressionSmoke.test_phase6_memory_continuity_in_system_context) ... Failed to get info from https://api.smith.langchain.com: LangSmithConnectionError('Connection error caused failure to GET /info in LangSmith API. Please confirm your internet connection. ConnectionError(MaxRetryError(\"HTTPSConnectionPool(host=\\'api.smith.langchain.com\\', port=443): Max retries exceeded with url: /info (Caused by ProtocolError(\\'Connection aborted.\\', ConnectionResetError(54, \\'Connection reset by peer\\')))\"))\\nContent-Length: None\\nAPI Key: lsv2_********************************************b3')",
+        "Run compression is not enabled. Please update to the latest version of LangSmith. Falling back to regular multipart ingestion.",
+        "safety_classifier: LLM call failed: Connection error.",
+        "safety_classifier: LLM call failed: Connection error.",
+        "ok",
+        "test_phase7_adaptation_rule_smoke (src.tests.test_phase3to6_regression_smoke.TestPhase3To6RegressionSmoke.test_phase7_adaptation_rule_smoke) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 5 tests in 14.432s",
+        "",
+        "OK",
+        "Failed to multipart ingest runs: Connection error caused failure to POST https://api.smith.langchain.com/runs/multipart in LangSmith API. Please confirm your internet connection. ConnectionError(MaxRetryError(\"HTTPSConnectionPool(host='api.smith.langchain.com', port=443): Max retries exceeded with url: /runs/multipart (Caused by ProtocolError('Connection aborted.', ConnectionResetError(54, 'Connection reset by peer')))\"))",
+        "Content-Length: 11958",
+        "API Key: lsv2_********************************************b3trace=019de72f-927d-7fa1-92f2-0153cb8fcd14,id=019de72f-927d-7fa1-92f2-0153cb8fcd14; trace=019de72f-a0ad-7013-b478-8e205c5f2a26,id=019de72f-a0ad-7013-b478-8e205c5f2a26",
+        "Failed to multipart ingest runs: Connection error caused failure to POST https://api.smith.langchain.com/runs/multipart in LangSmith API. Please confirm your internet connection. ConnectionError(MaxRetryError(\"HTTPSConnectionPool(host='api.smith.langchain.com', port=443): Max retries exceeded with url: /runs/multipart (Caused by ProtocolError('Connection aborted.', ConnectionResetError(54, 'Connection reset by peer')))\"))",
+        "Content-Length: 11882",
+        "API Key: lsv2_********************************************b3trace=019de72f-aebc-78e2-bf30-b47a4e7adb85,id=019de72f-aebc-78e2-bf30-b47a4e7adb85; trace=019de72f-bcb4-7111-a131-09f5b5e5ad3e,id=019de72f-bcb4-7111-a131-09f5b5e5ad3e"
+      ]
+    },
+    {
+      "name": "phase8_readiness_suite",
+      "passed": true,
+      "return_code": 0,
+      "duration_s": 30.818,
+      "command": "PYTHONPATH=src '/Users/h0t01cp/Documents/IITM Agentic AI/Capstone/capstoneProject/.venv/bin/python' -m unittest src.tests.test_phase8_deployment_readiness -v",
+      "cwd": "/Users/h0t01cp/Documents/IITM Agentic AI/Capstone/capstoneProject",
+      "output_tail": [
+        "Failed to get info from https://api.smith.langchain.com: LangSmithConnectionError('Connection error caused failure to GET /info in LangSmith API. Please confirm your internet connection. ConnectionError(MaxRetryError(\"HTTPSConnectionPool(host=\\'api.smith.langchain.com\\', port=443): Max retries exceeded with url: /info (Caused by ProtocolError(\\'Connection aborted.\\', ConnectionResetError(54, \\'Connection reset by peer\\')))\"))\\nContent-Length: None\\nAPI Key: lsv2_********************************************b3')",
+        "Run compression is not enabled. Please update to the latest version of LangSmith. Falling back to regular multipart ingestion.",
+        "ok",
+        "test_unreachable_tool_observation_overrides_iteration_limit_reply (src.tests.test_phase8_deployment_readiness.TestPhase8AgentTransportHandling.test_unreachable_tool_observation_overrides_iteration_limit_reply) ... safety_classifier: LLM call failed: Connection error.",
+        "ok",
+        "test_build_log_record_supports_phase8_error_fields (src.tests.test_phase8_deployment_readiness.TestPhase8LogSchema.test_build_log_record_supports_phase8_error_fields) ... ok",
+        "test_connect_error_maps_unreachable_envelope (src.tests.test_phase8_deployment_readiness.TestPhase8WmApiFailureEnvelope.test_connect_error_maps_unreachable_envelope) ... ok",
+        "test_http_error_payload_includes_error_kind_and_status (src.tests.test_phase8_deployment_readiness.TestPhase8WmApiFailureEnvelope.test_http_error_payload_includes_error_kind_and_status) ... ok",
+        "test_non_json_response_maps_to_non_json_error_kind (src.tests.test_phase8_deployment_readiness.TestPhase8WmApiFailureEnvelope.test_non_json_response_maps_to_non_json_error_kind) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 7 tests in 10.891s",
+        "",
+        "OK",
+        "Failed to multipart ingest runs: Connection error caused failure to POST https://api.smith.langchain.com/runs/multipart in LangSmith API. Please confirm your internet connection. ConnectionError(MaxRetryError(\"HTTPSConnectionPool(host='api.smith.langchain.com', port=443): Max retries exceeded with url: /runs/multipart (Caused by ProtocolError('Connection aborted.', ConnectionResetError(54, 'Connection reset by peer')))\"))",
+        "Content-Length: 6006",
+        "API Key: lsv2_********************************************b3trace=019de730-0a2d-7123-815e-0d9bcb9350c9,id=019de730-0a2d-7123-815e-0d9bcb9350c9",
+        "Failed to multipart ingest runs: Connection error caused failure to POST https://api.smith.langchain.com/runs/multipart in LangSmith API. Please confirm your internet connection. ConnectionError(MaxRetryError(\"HTTPSConnectionPool(host='api.smith.langchain.com', port=443): Max retries exceeded with url: /runs/multipart (Caused by ProtocolError('Connection aborted.', ConnectionResetError(54, 'Connection reset by peer')))\"))",
+        "Content-Length: 12398",
+        "API Key: lsv2_********************************************b3trace=019de730-1927-70d3-9ab3-c013af7e3a97,id=019de730-1927-70d3-9ab3-c013af7e3a97; trace=019de730-26d0-73d3-a95c-131f1d84d61a,id=019de730-26d0-73d3-a95c-131f1d84d61a"
+      ]
+    }
+  ],
+  "report_path": "/Users/h0t01cp/Documents/IITM Agentic AI/Capstone/capstoneProject/artifacts/final_deployment_evaluator_summary.json"
+}

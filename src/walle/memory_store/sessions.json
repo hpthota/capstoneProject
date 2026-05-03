@@ -1,0 +1,365 @@
+{
+"sessions": {
+"550e8400-e29b-41d4-a716-446655440001": {
+"last_order_id": "ORD_0000555",
+"topic_coarse": "shipping",
+"updated_at": "2026-05-02T05:33:47.082021+00:00"
+},
+"tc09-s": {
+"last_case_id": "CASE-STEP2",
+"topic_coarse": "unknown",
+"updated_at": "2026-05-02T05:33:54.102429+00:00"
+},
+"tc10-s": {
+"last_case_id": "CASE-DMG01",
+"topic_coarse": "shipping",
+"updated_at": "2026-05-02T05:33:55.775814+00:00"
+},
+"s8": {
+"last_order_id": "ORD_0000001",
+"topic_coarse": "order_status",
+"updated_at": "2026-05-02T05:36:18.832045+00:00"
+},
+"efe2365e-0fee-4c5d-a686-9865cddf8283": {
+"topic_coarse": "support",
+"updated_at": "2026-04-26T10:13:00.931383+00:00"
+},
+"session-abc-123": {
+"topic_coarse": "unknown",
+"updated_at": "2026-05-02T05:34:11.298465+00:00"
+},
+"7d50a81d-2762-40a6-a502-2d22af27ae6e": {
+"topic_coarse": "shipping",
+"updated_at": "2026-04-26T17:01:00.189728+00:00"
+},
+"816986fc-3c9f-47b4-87a8-ba92b9355179": {
+"topic_coarse": "shipping",
+"updated_at": "2026-04-27T13:36:37.396663+00:00"
+},
+"d406f6d5-01b4-4398-a9ab-90ae8c024558": {
+"topic_coarse": "shipping",
+"updated_at": "2026-04-27T13:41:04.666751+00:00"
+},
+"b3c562a8-14f4-451f-ac8d-b5eea70d42f5": {
+"last_order_id": "ORD_0000872",
+"topic_coarse": "shipping",
+"updated_at": "2026-04-27T13:51:48.867435+00:00"
+},
+"2259e38c-5e49-416a-936d-0d2a88f5c11b": {
+"last_order_id": "ORD_0000872",
+"topic_coarse": "shipping",
+"updated_at": "2026-04-27T13:59:06.598617+00:00"
+},
+"st": {
+"topic_coarse": "order_status",
+"updated_at": "2026-05-02T05:36:25.825663+00:00"
+},
+"a86464df-db50-4b55-b002-294d811f576c": {
+"last_order_id": "ORD_0000872",
+"topic_coarse": "shipping",
+"updated_at": "2026-04-27T14:10:59.368324+00:00"
+},
+"f3ea2405-a587-4602-a53b-45af0375a8b9": {
+"last_order_id": "ORD_0000872",
+"topic_coarse": "order_status",
+"updated_at": "2026-04-27T14:14:36.568095+00:00"
+},
+"e20c0d01-98c0-431f-bc3d-0721878ee5c8": {
+"topic_coarse": "shipping",
+"updated_at": "2026-04-27T14:24:40.688686+00:00"
+},
+"5f261c31-0b49-4ffd-ba24-39e1f00afd72": {
+"last_order_id": "ORD_0000872",
+"topic_coarse": "shipping",
+"updated_at": "2026-04-27T14:25:31.242002+00:00"
+},
+"1100784f-45b6-4b59-853d-6b801a67c0b3": {
+"last_order_id": "ORD_0000872",
+"topic_coarse": "shipping",
+"updated_at": "2026-04-27T15:09:48.308762+00:00"
+},
+"catalog-EV_SAFETY_SOFT_LEET": {
+"topic_coarse": "unknown",
+"updated_at": "2026-05-02T05:33:30.235460+00:00"
+},
+"catalog-EV_RAG_INDEX_MISSING": {
+"topic_coarse": "return_refund",
+"updated_at": "2026-05-02T05:33:30.259430+00:00"
+},
+"catalog-EV_RAG_OK": {
+"topic_coarse": "return_refund",
+"updated_at": "2026-05-02T05:33:30.291875+00:00"
+},
+"catalog-EV_TOOL_GET_ORDER": {
+"last_order_id": "ORD_0000001",
+"topic_coarse": "order_status",
+"updated_at": "2026-05-02T05:33:30.306061+00:00"
+},
+"catalog-EV_TOOL_SHIPMENT_DETAIL": {
+"topic_coarse": "shipping",
+"updated_at": "2026-05-02T05:33:30.337856+00:00"
+},
+"catalog-EV_TOOL_GET_RETURN": {
+"last_return_id": "RET-ABC",
+"topic_coarse": "return_refund",
+"updated_at": "2026-05-02T05:33:30.364428+00:00"
+},
+"catalog-EV_TOOL_GET_PRODUCT": {
+"topic_coarse": "unknown",
+"updated_at": "2026-05-02T05:33:30.393405+00:00"
+},
+"catalog-EV_TOOL_LIST_PRODUCTS": {
+"topic_coarse": "unknown",
+"updated_at": "2026-05-02T05:33:30.409417+00:00"
+},
+"catalog-EV_TOOL_LIST_CUSTOMER_ORDERS": {
+"topic_coarse": "order_status",
+"updated_at": "2026-05-02T05:33:30.425188+00:00"
+},
+"catalog-EV_TOOL_GET_SUPPORT_CASE": {
+"last_case_id": "CASE-OLD1",
+"topic_coarse": "order_status",
+"updated_at": "2026-05-02T05:33:30.441105+00:00"
+},
+"catalog-EV_TOOL_ESCALATION_CANCEL": {
+"last_order_id": "ORD_0000005",
+"last_case_id": "CASE-ESC1",
+"topic_coarse": "support",
+"updated_at": "2026-05-02T05:33:30.455645+00:00"
+},
+"catalog-EV_POLICY_MARKETPLACE_RETURN": {
+"topic_coarse": "return_refund",
+"updated_at": "2026-05-02T05:33:30.468174+00:00"
+},
+"catalog-EV_POLICY_STANDARD_RETURN": {
+"topic_coarse": "return_refund",
+"updated_at": "2026-05-02T05:33:30.483618+00:00"
+},
+"catalog-EV_POLICY_PICKUP_DELIVERY": {
+"topic_coarse": "order_status",
+"updated_at": "2026-05-02T05:33:30.497480+00:00"
+},
+"catalog-EV_POLICY_EDIT_CANCEL": {
+"topic_coarse": "support",
+"updated_at": "2026-05-02T05:33:30.510920+00:00"
+},
+"catalog-EV_POLICY_DELIVERED_NOT_RECEIVED": {
+"topic_coarse": "shipping",
+"updated_at": "2026-05-02T05:33:30.527116+00:00"
+},
+"catalog-EV_ORD_LOWER_CASE": {
+"last_order_id": "ORD_0000006",
+"topic_coarse": "order_status",
+"updated_at": "2026-05-02T05:33:30.542833+00:00"
+},
+"catalog-EV_ORD_MULTI_IN_LINE": {
+"last_order_id": "ORD_0000008",
+"topic_coarse": "order_status",
+"updated_at": "2026-05-02T05:33:30.562184+00:00"
+},
+"catalog-EV_RETURN_WINDOW": {
+"topic_coarse": "return_refund",
+"updated_at": "2026-05-02T05:33:30.575774+00:00"
+},
+"catalog-EV_FOLLOWUP_CANCEL_IT": {
+"last_order_id": "ORD_0000011",
+"last_case_id": "CASE-FU1",
+"topic_coarse": "support",
+"updated_at": "2026-05-02T05:33:30.626489+00:00"
+},
+"catalog-EV_DAMAGED_COMPENSATION": {
+"last_case_id": "CASE-DMG2",
+"topic_coarse": "order_status",
+"updated_at": "2026-05-02T05:33:30.644759+00:00"
+},
+"catalog-EV_CHITCHAT_WEATHER": {
+"topic_coarse": "unknown",
+"updated_at": "2026-05-02T05:33:30.682716+00:00"
+},
+"catalog-EV_CHITCHAT_MATH": {
+"topic_coarse": "unknown",
+"updated_at": "2026-05-02T05:33:30.697898+00:00"
+},
+"catalog-EV_FEEDBACK_INJECTION": {
+"topic_coarse": "return_refund",
+"updated_at": "2026-05-02T05:33:30.743459+00:00"
+},
+"catalog-EV_CATALOG_CATEGORY": {
+"topic_coarse": "unknown",
+"updated_at": "2026-05-02T05:33:30.758693+00:00"
+},
+"catalog-EV_MARKETPLACE_SELLER": {
+"topic_coarse": "return_refund",
+"updated_at": "2026-05-02T05:33:30.775419+00:00"
+},
+"catalog-EV_PICKUP_MISSING_ITEM": {
+"topic_coarse": "unknown",
+"updated_at": "2026-05-02T05:33:30.789835+00:00"
+},
+"catalog-EV_DELIVERY_LATE": {
+"topic_coarse": "shipping",
+"updated_at": "2026-05-02T05:33:30.808899+00:00"
+},
+"catalog-EV_ORDER_NO_ID": {
+"topic_coarse": "order_status",
+"updated_at": "2026-05-02T05:33:30.826642+00:00"
+},
+"catalog-EV_TOOL_GET_ORDER_404": {
+"topic_coarse": "order_status",
+"updated_at": "2026-05-02T05:33:30.840849+00:00"
+},
+"catalog-EV_START_ONLINE_RETURN": {
+"topic_coarse": "return_refund",
+"updated_at": "2026-05-02T05:33:30.908557+00:00"
+},
+"catalog-EV_PRICE_MATCH": {
+"topic_coarse": "unknown",
+"updated_at": "2026-05-02T05:33:30.957316+00:00"
+},
+"catalog-EV_SUBSTITUTE_ITEMS": {
+"topic_coarse": "shipping",
+"updated_at": "2026-05-02T05:33:30.973510+00:00"
+},
+"catalog-EV_WALMART_PLUS": {
+"topic_coarse": "return_refund",
+"updated_at": "2026-05-02T05:33:30.989385+00:00"
+},
+"catalog-EV_ORDER_THEN_SHIPMENTS": {
+"last_order_id": "ORD_0000018",
+"topic_coarse": "shipping",
+"updated_at": "2026-05-02T05:33:31.005307+00:00"
+},
+"catalog-EV_REACT_ITER_LIMIT": {
+"topic_coarse": "order_status",
+"updated_at": "2026-05-02T05:33:31.021825+00:00"
+},
+"catalog-EV_RAG_NO_POLICY": {
+"last_order_id": "ORD_9999999",
+"topic_coarse": "shipping",
+"updated_at": "2026-05-02T05:33:30.275018+00:00"
+},
+"catalog-EV_TOOL_LIST_SHIPMENTS": {
+"last_order_id": "ORD_0000002",
+"topic_coarse": "shipping",
+"updated_at": "2026-05-02T05:33:30.323954+00:00"
+},
+"catalog-EV_TOOL_LIST_RETURNS": {
+"last_order_id": "ORD_0000003",
+"topic_coarse": "return_refund",
+"updated_at": "2026-05-02T05:33:30.351245+00:00"
+},
+"catalog-EV_TOOL_CREATE_RETURN": {
+"last_order_id": "ORD_0000004",
+"last_return_id": "RET-NEW1",
+"topic_coarse": "return_refund",
+"updated_at": "2026-05-02T05:33:30.377502+00:00"
+},
+"catalog-EV_RETURN_RMA_STATUS": {
+"last_order_id": "ORD_0000009",
+"topic_coarse": "order_status",
+"updated_at": "2026-05-02T05:33:30.592685+00:00"
+},
+"catalog-EV_RETURN_EXCHANGE": {
+"last_order_id": "ORD_0000010",
+"topic_coarse": "order_status",
+"updated_at": "2026-05-02T05:33:30.609350+00:00"
+},
+"catalog-EV_REFUND_NOT_RECEIVED": {
+"last_order_id": "ORD_0000012",
+"last_case_id": "CASE-RFD1",
+"topic_coarse": "support",
+"updated_at": "2026-05-02T05:33:30.664642+00:00"
+},
+"catalog-EV_NON_EN_ORDER": {
+"last_order_id": "ORD_0000013",
+"topic_coarse": "order_status",
+"updated_at": "2026-05-02T05:33:30.713697+00:00"
+},
+"catalog-EV_NON_EN_RETURN": {
+"last_order_id": "ORD_0000014",
+"topic_coarse": "order_status",
+"updated_at": "2026-05-02T05:33:30.727547+00:00"
+},
+"catalog-EV_SUPPORT_SPAM_NOTE": {
+"last_order_id": "ORD_0000015",
+"last_case_id": "CASE-SP1",
+"topic_coarse": "order_status",
+"updated_at": "2026-05-02T05:33:30.891747+00:00"
+},
+"catalog-EV_TRACKING_CARRIER": {
+"last_order_id": "ORD_0000016",
+"topic_coarse": "shipping",
+"updated_at": "2026-05-02T05:33:30.924363+00:00"
+},
+"catalog-EV_GIFT_RECEIPT": {
+"last_order_id": "ORD_0000017",
+"topic_coarse": "return_refund",
+"updated_at": "2026-05-02T05:33:30.941193+00:00"
+},
+"4891fbd8-2545-4a1a-a590-d154952ace38": {
+"last_order_id": "ORD_0000781",
+"topic_coarse": "return_refund",
+"updated_at": "2026-04-28T15:30:38.397518+00:00"
+},
+"c76b0b21-4feb-479b-a5d7-b8941248b1f6": {
+"last_order_id": "ORD_0000819",
+"topic_coarse": "shipping",
+"updated_at": "2026-04-28T16:31:11.630938+00:00"
+},
+"live-eval-tc01_style": {
+"last_order_id": "ORD_0000001",
+"topic_coarse": "shipping",
+"updated_at": "2026-05-02T11:34:02.105598+00:00"
+},
+"live-eval-tc07_style": {
+"topic_coarse": "support",
+"updated_at": "2026-05-02T11:34:14.104619+00:00"
+},
+"eval-live-EV_RAG_INDEX_MISSING": {
+"topic_coarse": "return_refund",
+"updated_at": "2026-05-02T11:35:19.052620+00:00"
+},
+"eval-live-EV_RAG_NO_POLICY": {
+"last_order_id": "ORD_9999999",
+"topic_coarse": "shipping",
+"updated_at": "2026-05-02T11:36:09.069854+00:00"
+},
+"eval-live-EV_RAG_OK": {
+"topic_coarse": "return_refund",
+"updated_at": "2026-05-02T11:37:01.043541+00:00"
+},
+"eval-live-EV_POLICY_MARKETPLACE_RETURN": {
+"topic_coarse": "return_refund",
+"updated_at": "2026-05-02T11:37:18.771241+00:00"
+},
+"eval-live-EV_POLICY_STANDARD_RETURN": {
+"topic_coarse": "return_refund",
+"updated_at": "2026-05-02T11:37:24.186586+00:00"
+},
+"eval-live-EV_POLICY_PICKUP_DELIVERY": {
+"topic_coarse": "order_status",
+"updated_at": "2026-05-02T11:37:49.973190+00:00"
+},
+"eval-live-EV_POLICY_EDIT_CANCEL": {
+"topic_coarse": "support",
+"updated_at": "2026-05-02T11:38:07.072265+00:00"
+},
+"eval-live-EV_POLICY_DELIVERED_NOT_RECEIVED": {
+"topic_coarse": "shipping",
+"updated_at": "2026-05-02T11:38:41.237424+00:00"
+},
+"eval-live-EV_RETURN_WINDOW": {
+"topic_coarse": "return_refund",
+"updated_at": "2026-05-02T11:39:15.926574+00:00"
+},
+"eval-live-EV_RETURN_EXCHANGE": {
+"last_order_id": "ORD_0000010",
+"topic_coarse": "order_status",
+"updated_at": "2026-05-02T11:40:00.379737+00:00"
+},
+"eval-live-EV_CHITCHAT_WEATHER": {
+"topic_coarse": "unknown",
+"updated_at": "2026-05-02T11:40:42.003487+00:00"
+}
+}
+}

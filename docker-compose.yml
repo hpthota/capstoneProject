@@ -1,0 +1,36 @@
+services:
+  wm_api:
+    build:
+      context: .
+      dockerfile: wm_api/Dockerfile
+    container_name: walle-wm-api
+    ports:
+      - "8000:8000"
+    environment:
+      - WM_API_DB=/app/wm_api/data/cx_mock.db
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  walle_app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: walle-streamlit
+    depends_on:
+      wm_api:
+        condition: service_healthy
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    environment:
+      - WM_API_BASE_URL=http://wm_api:8000
+    volumes:
+      - ./src/walle/chroma_store:/app/src/walle/chroma_store
+      - ./src/walle/memory_store:/app/src/walle/memory_store
+      - ./src/walle/feedback_store:/app/src/walle/feedback_store
+      - ./src/walle/logs:/app/src/walle/logs

@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+.env
+.streamlit/secrets.toml
+*.egg-info/
+.cursor/
+src/walle/logs/
+wm_api/data/*.db
+wm_api/~$*

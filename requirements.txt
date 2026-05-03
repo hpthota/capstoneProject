@@ -1,0 +1,22 @@
+# Capstone project — Python dependencies (includes wm_api mock CX APIs).
+# Python 3.10+ required. Create venv:  python3.11 -m venv .venv  (from repo root)
+# XLSX seeding uses the standard library only (no openpyxl). Default workbook: wm_api/customer_support_ai_support_resolution_agent_dummy_dataset_100x.xlsx
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+httpx>=0.27.0
+fpdf2>=2.7.0
+openai>=1.0.0
+streamlit>=1.28.0
+python-dotenv>=1.0.0
+pyyaml>=6.0.1,<7
+# Phase 4 — RAG (LangChain + Chroma; OpenAI embeddings + chat share OPENAI_API_KEY)
+langchain>=0.3.14,<0.4
+langchain-core>=0.3.14,<0.4
+langchain-openai>=0.2.0,<0.4
+langchain-community>=0.3.0,<0.4
+langchain-text-splitters>=0.3.0,<0.4
+langchain-chroma>=0.1.4,<0.2
+chromadb>=0.5.0,<1.0
+tiktoken>=0.7.0
+# Phase 9 — LangSmith (LangChain tracing; pin with langchain stack)
+langsmith>=0.1.139,<0.9

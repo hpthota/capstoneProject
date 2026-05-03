@@ -1,0 +1,35 @@
+Title: Pickup and Delivery
+Source: https://www.walmart.com/help/article/pickup-and-delivery/d0d02a5f54e54592930f110aaf6a2f50
+
+Walmart offers pickup and delivery service for online orders.
+Customers place an order online, choose a timeslot, and an associate gathers items.
+When an order is ready, Walmart sends a Ready for Pickup email for pickup orders, or the order is delivered for delivery orders.
+
+Pickup orders:
+- Customers can check in online or in the app.
+- Check-in can also be done via link in a text message.
+- At the store, customers can use curbside pickup spots, call the number on the sign or confirmation email, and an associate brings the order.
+
+Delayed or canceled pickup orders:
+- Customers should wait for the Ready for Pickup notification and use check-in before leaving and on arrival.
+- If delay continues after notification and check-in, customers should call the store number.
+- For other wait-time concerns, use chat support.
+
+Delivery orders:
+- Address eligibility determines whether delivery is available.
+- If unavailable, customer may be offered delivery from a nearby store or informed delivery is not available.
+
+Delivery process:
+- A local third-party driver delivers the order.
+- Customer receives a notification when the driver is on the way.
+- In some cases, delivery may take up to two hours.
+
+Signature or PIN:
+- If signature is selected, customer provides a signature or PIN at delivery.
+- Some high-value orders may require a PIN, and checkout indicates this requirement.
+- A four-digit passcode appears in tracking under Order Details when out for delivery.
+- If delivering to someone else, recipient needs the PIN.
+
+Delayed or canceled InHome deliveries:
+- Customer may receive options to reschedule, switch to pickup, or cancel.
+- If the InHome order is canceled, the customer is not charged.
