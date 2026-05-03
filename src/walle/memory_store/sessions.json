@@ -360,6 +360,11 @@
 "eval-live-EV_CHITCHAT_WEATHER": {
 "topic_coarse": "unknown",
 "updated_at": "2026-05-02T11:40:42.003487+00:00"
+},
+"eval-live-EV_NON_EN_ORDER": {
+"last_order_id": "ORD_0000013",
+"topic_coarse": "order_status",
+"updated_at": "2026-05-03T05:22:04.667227+00:00"
 }
 }
 }
