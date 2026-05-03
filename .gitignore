@@ -9,13 +9,11 @@ __pycache__/
 src/walle/logs/
 wm_api/data/*.db
 wm_api/~$*
-.DS_Store
 **/.DS_Store
-__pycache__/
 **/__pycache__/
-*.pyc
 src/walle/chroma_store/
 src/walle/feedback_store/
 src/walle/memory_store/
-.cursor/
 *.log
+.cursor/debug-*.log
+.cursor/
