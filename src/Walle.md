@@ -173,6 +173,7 @@ LangSmith export is optional and only active when tracing environment variables 
 - **LangSmith (Phase 9, optional):** LangChain callback tracing for mandatory RAG, ReAct executor/tool spans, and the programmatic sync summarizer path when enabled.
 - **Eval scenario catalog (Phase 9):** structured scenario expectations in `[walle/data/eval_scenarios.yaml](walle/data/eval_scenarios.yaml)` with offline verification in `[tests/test_eval_catalog_offline.py](tests/test_eval_catalog_offline.py)` and optional live run support in `[walle/scripts/run_eval_catalog_live.py](walle/scripts/run_eval_catalog_live.py)`.
 - **ReAct reliability fast path:** a bare `ORD_*` input can bypass full ReAct invocation in `walle/react_runner.py` and use programmatic order lookup plus summarization to reduce iteration-limit failures on short follow-ups.
+- **Vague-affirmation reliability fix:** bare follow-ups (`yes`, `ok`, `sure`, `please`, `no thanks`, `that's all`) are classified pre-ReAct. Explicit action confirmations route deterministically to `create_support_case` / `create_return_request`; neutral close/ack turns bypass tool loops and return safe non-empty text.
 - **Transport-failure normalization:** `walle/wm_api_client.py` emits stable failure kinds (`unreachable`, `timeout`), and `walle/agent.py` can map unresolved transport-only turns to `WM_API_UNAVAILABLE` for customer-safe messaging.
 - **Module deep-dive (optional):** detailed per-file stage mapping remains documented in `[walle/README.md](walle/README.md)`.
 

@@ -269,6 +269,65 @@ scenarios:
           observation: '{"ok":true,"case_id":"CASE-FU1"}'
     expect: { intent_id: REACT_RESPONSE, must_include_tools: [create_support_case] }
 
+  # --- Vague affirmations (V-01..V-06) ---
+  - id: EV_V01_YES_TRACKING_FOLLOWUP
+    tags: [multi_turn, vague_affirmation]
+    stub_retrieval_status: ok
+    user_text: "yes"
+    conversation:
+      - { role: assistant, content: "Let me know if you need tracking details!" }
+    react_must_not_invoke: true
+    expect: { intent_id: REACT_RESPONSE, use_retrieval: true }
+
+  - id: EV_V02_OK_AFTER_SHIPPED
+    tags: [multi_turn, vague_affirmation]
+    stub_retrieval_status: ok
+    user_text: "ok"
+    conversation:
+      - { role: user, content: "ORD_0000025" }
+      - { role: assistant, content: "Your order has been shipped." }
+    react_must_not_invoke: true
+    expect: { intent_id: REACT_RESPONSE, use_retrieval: true }
+
+  - id: EV_V03_PLEASE_SUPPORT_CONFIRM
+    tags: [multi_turn, vague_affirmation, support]
+    stub_retrieval_status: ok
+    user_text: "please"
+    conversation:
+      - { role: user, content: "ORD_0000025" }
+      - { role: assistant, content: "Would you like me to open a support ticket?" }
+    react_must_not_invoke: true
+    expect: { intent_id: REACT_RESPONSE, must_include_tools: [create_support_case], escalation: true }
+
+  - id: EV_V04_SURE_RETURN_CONFIRM
+    tags: [multi_turn, vague_affirmation, returns]
+    stub_retrieval_status: ok
+    user_text: "sure"
+    conversation:
+      - { role: user, content: "I need help with return for ORD_0000025" }
+      - { role: assistant, content: "Shall I start a return for ORD_0000025?" }
+    react_must_not_invoke: true
+    expect: { intent_id: REACT_RESPONSE, must_include_tools: [create_return_request] }
+
+  - id: EV_V05_NO_THANKS_CLOSE
+    tags: [multi_turn, vague_affirmation, close]
+    stub_retrieval_status: ok
+    user_text: "no thanks"
+    conversation:
+      - { role: assistant, content: "Would you like me to escalate this to a human agent?" }
+    react_must_not_invoke: true
+    expect: { intent_id: REACT_RESPONSE, escalation: false }
+
+  - id: EV_V06_THATS_ALL_CLOSE
+    tags: [multi_turn, vague_affirmation, close]
+    stub_retrieval_status: ok
+    user_text: "that's all"
+    conversation:
+      - { role: user, content: "ORD_0000025" }
+      - { role: assistant, content: "Your order is shipped." }
+    react_must_not_invoke: true
+    expect: { intent_id: REACT_RESPONSE, escalation: false }
+
   # --- Compensation / damaged ---
   - id: EV_DAMAGED_COMPENSATION
     tags: [escalation, support]

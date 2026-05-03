@@ -6,6 +6,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch, MagicMock
 
 from langchain_core.agents import AgentAction
 
@@ -209,3 +210,61 @@ class TestTC11RetrievalPlusMemoryInSystemContext(unittest.TestCase):
         self.assertIn("ORD_0000777", sys_ctx)
         self.assertIn("Retrieved policy snippets", sys_ctx)
         self.assertIn("30 days", sys_ctx)
+
+
+class TestTC12VagueAffirmationContinuity(unittest.TestCase):
+    """TC-12: vague follow-ups should resolve without iteration-limit fallback and preserve intent continuity."""
+
+    def test_yes_after_tracking_prompt_does_not_hit_iteration_limit(self):
+        agent = Agent(
+            strategy_id="minimal",
+            enable_logging=False,
+            retriever=_FakeRetriever(_NO_POLICY),
+            react_executor=FakeAgentExecutor(output="Agent stopped due to iteration limit or time limit."),
+            planner_completer=StubPlannerCompleter(),
+        )
+        conv = [
+            {"role": "user", "content": "ORD_0000025"},
+            {"role": "assistant", "content": "Let me know if you need tracking details!"},
+        ]
+        with (
+            patch("walle.react_runner.bootstrap_openai_env_from_streamlit_secrets", lambda: None),
+            patch.dict("os.environ", {"OPENAI_API_KEY": ""}),
+        ):
+            r = agent.run_turn("yes", conversation=conv, session_id="tc12-yes")
+        self.assertEqual(r.intent_id, "REACT_RESPONSE")
+        self.assertEqual(r.tool_names_used, ())
+        self.assertNotIn("iteration limit", r.response.lower())
+        self.assertNotIn("needed more time", r.response.lower())
+        self.assertNotEqual(r.error_kind, "iteration_or_time_limit")
+
+    def test_sure_after_return_offer_creates_return_request(self):
+        wm = MagicMock()
+
+        def _post(path: str, body: dict):
+            if path == "/api/returns/":
+                return json.dumps({"ok": True, "return_id": "RET-TC12", "order_id": body.get("order_id", "")})
+            return json.dumps({"ok": False, "error": "unknown path"})
+
+        wm.post_json.side_effect = _post
+        agent = Agent(
+            strategy_id="minimal",
+            enable_logging=False,
+            retriever=_FakeRetriever(_NO_POLICY),
+            react_executor=FakeAgentExecutor(output="Agent stopped due to iteration limit or time limit."),
+            planner_completer=StubPlannerCompleter(),
+            wm_api_client=wm,
+        )
+        conv = [
+            {"role": "user", "content": "Please check ORD_0000025"},
+            {"role": "assistant", "content": "Shall I start a return for ORD_0000025?"},
+        ]
+        with (
+            patch("walle.react_runner.bootstrap_openai_env_from_streamlit_secrets", lambda: None),
+            patch.dict("os.environ", {"OPENAI_API_KEY": ""}),
+        ):
+            r = agent.run_turn("sure", conversation=conv, session_id="tc12-sure")
+        self.assertEqual(r.intent_id, "REACT_RESPONSE")
+        self.assertIn("create_return_request", r.tool_names_used)
+        self.assertEqual(r.return_id_created, "RET-TC12")
+        self.assertNotEqual(r.error_kind, "iteration_or_time_limit")

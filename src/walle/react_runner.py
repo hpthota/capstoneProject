@@ -78,6 +78,185 @@ def is_bare_order_id_message(user_text: str, order_ids: tuple[str, ...]) -> bool
     return (user_text or "").strip().upper() == order_ids[0].upper()
 
 
+_BARE_AFFIRMATIONS: frozenset[str] = frozenset({
+    "yes", "yeah", "yep", "yup",
+    "ok", "okay", "alright",
+    "sure", "please", "fine", "great", "sounds good", "got it",
+    "no", "nope", "nah", "no thanks",
+    "thanks", "thank you", "ty", "thx",
+    "that's all", "thats all", "that's it", "thats it",
+    "i see", "understood",
+})
+
+_BARE_CLOSE_TURNS: frozenset[str] = frozenset({
+    "no", "nope", "nah", "no thanks",
+    "that's all", "thats all", "that's it", "thats it",
+    "thanks", "thank you", "ty", "thx",
+})
+
+_BARE_ACTION_AFFIRMATIONS: frozenset[str] = frozenset({
+    "yes", "yeah", "yep", "yup",
+    "ok", "okay", "alright",
+    "sure", "please", "fine", "great", "sounds good", "got it",
+})
+
+_SUPPORT_ACTION_OFFER_RE = re.compile(
+    r"\b("
+    r"open\s+(?:a\s+)?support\s+(?:ticket|case)"
+    r"|create\s+(?:a\s+)?support\s+(?:ticket|case)"
+    r"|support\s+(?:ticket|case)"
+    r"|escalate"
+    r"|human\s+agent"
+    r"|talk\s+to\s+(?:an?\s+)?agent"
+    r")\b",
+    re.IGNORECASE,
+)
+
+_RETURN_ACTION_OFFER_RE = re.compile(
+    r"\b("
+    r"start\s+(?:a\s+)?return"
+    r"|open\s+(?:a\s+)?return"
+    r"|create\s+(?:a\s+)?return"
+    r"|initiate\s+(?:a\s+)?return"
+    r"|start\s+the\s+return"
+    r")\b",
+    re.IGNORECASE,
+)
+
+
+def _normalized_bare_text(user_text: str) -> str:
+    return (user_text or "").strip().lower().rstrip("!.,?")
+
+
+def is_bare_affirmation_message(user_text: str) -> bool:
+    """True when the user line is a short affirmation/negation with no actionable content.
+
+    These messages provide context only (e.g. answering an agent question) and cannot
+    be resolved by the ReAct tool loop.  Route to the direct LLM fast-path instead
+    so the model can answer with conversation context, rather than burning iterations.
+    """
+    normalized = _normalized_bare_text(user_text)
+    return normalized in _BARE_AFFIRMATIONS
+
+
+def _latest_assistant_text(conversation: list[dict[str, str]] | None) -> str:
+    for msg in reversed(conversation or []):
+        if msg.get("role") != "assistant":
+            continue
+        txt = (msg.get("content") or "").strip()
+        if txt:
+            return txt
+    return ""
+
+
+def infer_followup_action_offer(conversation: list[dict[str, str]] | None) -> str | None:
+    """Infer explicit offered action from the latest assistant turn: support_case, return_request, or None."""
+    last_assistant = _latest_assistant_text(conversation)
+    if not last_assistant:
+        return None
+    if _RETURN_ACTION_OFFER_RE.search(last_assistant):
+        return "return_request"
+    if _SUPPORT_ACTION_OFFER_RE.search(last_assistant):
+        return "support_case"
+    return None
+
+
+def classify_bare_followup_intent(user_text: str, conversation: list[dict[str, str]] | None) -> str | None:
+    """
+    Classify short follow-up utterances into:
+    - close_turn: explicit conversation closer
+    - affirm_action: short confirmation to an explicit support/return action offer
+    - ack_continue: short acknowledgement with no explicit action offer
+    """
+    if not is_bare_affirmation_message(user_text):
+        return None
+    normalized = _normalized_bare_text(user_text)
+    if normalized in _BARE_CLOSE_TURNS:
+        return "close_turn"
+    offered = infer_followup_action_offer(conversation)
+    if offered and normalized in _BARE_ACTION_AFFIRMATIONS:
+        return "affirm_action"
+    return "ack_continue"
+
+
+def _run_deterministic_followup_action(
+    *,
+    action_kind: str,
+    order_ids_from_conversation: tuple[str, ...],
+    tools_list: list[Any],
+) -> tuple[str, list[tuple[Any, str]]]:
+    """Execute deterministic support/return action confirmations for vague follow-up affirmations."""
+    steps: list[tuple[Any, str]] = []
+    if action_kind == "support_case":
+        ticket_tool = next((t for t in tools_list if getattr(t, "name", None) == "create_support_case"), None)
+        if ticket_tool is None:
+            return (
+                "I can help with that. Please share a quick description of what you want the support team to handle.",
+                steps,
+            )
+        payload: dict[str, str] = {
+            "issue": "Customer confirmed they want to open a support ticket.",
+        }
+        if order_ids_from_conversation:
+            payload["order_id"] = order_ids_from_conversation[-1]
+        tool_input = json.dumps(payload)
+        try:
+            obs = ticket_tool.invoke(tool_input)
+        except Exception as exc:
+            obs = json.dumps({"ok": False, "error": f"invoke_create_support_case: {type(exc).__name__}"})
+        obs_s = obs if isinstance(obs, str) else str(obs)
+        steps.append((AgentAction(tool="create_support_case", tool_input=tool_input, log=""), obs_s))
+        parsed = _parse_tool_observation(obs_s)
+        if isinstance(parsed, dict) and parsed.get("ok") is False:
+            return (
+                "I can open a support ticket for you, but I need a bit more detail about the issue first.",
+                steps,
+            )
+        return (
+            "I have opened a support ticket so a human agent can help you next.",
+            steps,
+        )
+
+    if action_kind == "return_request":
+        if not order_ids_from_conversation:
+            return (
+                "I can start that return for you. Please share your order ID (for example, ORD_0000025).",
+                steps,
+            )
+        ret_tool = next((t for t in tools_list if getattr(t, "name", None) == "create_return_request"), None)
+        if ret_tool is None:
+            return (
+                "I can help start the return. Please confirm your order ID and the return reason.",
+                steps,
+            )
+        payload = {
+            "order_id": order_ids_from_conversation[-1],
+            "reason": "Customer confirmed they want to start a return.",
+        }
+        tool_input = json.dumps(payload)
+        try:
+            obs = ret_tool.invoke(tool_input)
+        except Exception as exc:
+            obs = json.dumps({"ok": False, "error": f"invoke_create_return_request: {type(exc).__name__}"})
+        obs_s = obs if isinstance(obs, str) else str(obs)
+        steps.append((AgentAction(tool="create_return_request", tool_input=tool_input, log=""), obs_s))
+        parsed = _parse_tool_observation(obs_s)
+        if isinstance(parsed, dict) and parsed.get("ok") is False:
+            return (
+                "I can start that return, but I need a quick confirmation of the return reason.",
+                steps,
+            )
+        return (
+            "Done. I started your return request.",
+            steps,
+        )
+
+    return (
+        "Thanks for confirming. Tell me what you want to do next, and I can help right away.",
+        steps,
+    )
+
+
 def collect_order_ids_from_user_messages(
     user_text: str,
     conversation: list[dict[str, str]] | None,
@@ -391,24 +570,44 @@ def run_react_turn(
     )
     bootstrap_openai_env_from_streamlit_secrets()
     _fastpath_api_key = os.environ.get("OPENAI_API_KEY")
+    bare_affirmation = is_bare_affirmation_message(user_text)
+    bare_followup_intent = classify_bare_followup_intent(user_text, conversation)
+    offered_action = infer_followup_action_offer(conversation)
     # Fast-path: pure policy/chitchat with no ORD_* anywhere — skip 15-iteration ReAct loop.
     # Guard on api_key presence so offline tests (no key) still use FakeAgentExecutor unchanged.
+    # bare_affirmation is excluded from the stale-id check so a prior ORD_* in history
+    # does not incorrectly force "yes"/"ok"/etc. through the full executor.
     no_order_id_query = (
         bool(_fastpath_api_key)
         and not order_ids_current
         and not bare_order_id_only
+        and not bare_affirmation
         and not collect_order_ids_from_user_messages(user_text, conversation)
     )
-    if bare_order_id_only or no_order_id_query:
+    if bare_order_id_only or bare_affirmation or no_order_id_query:
         # ReAct often burns max_iterations on parse-only loops for a lone ORD_* line + long system
         # context (runtime: iteration limit, empty intermediate_steps). Programmatic get_order +
         # summarizer already run below — skip the fragile executor for this shape.
-        # no_order_id_query: pure policy/chitchat — also skip; direct LLM call follows below.
+        # no_order_id_query / bare_affirmation: pure policy/chitchat — also skip; direct LLM call follows.
         result = {"output": "", "intermediate_steps": []}
         steps = []
     else:
         result = ex.invoke(payload, config=trace_cfg)
         steps = list(result.get("intermediate_steps") or [])
+    wm = client or WmApiClient()
+    tools_list = list(getattr(ex, "tools", None) or ()) or build_wm_api_tools(wm)
+    conv_order_ids = collect_order_ids_from_user_messages(user_text, conversation)
+    deterministic_action_handled = False
+    if bare_followup_intent == "affirm_action" and offered_action in {"support_case", "return_request"}:
+        det_output, det_steps = _run_deterministic_followup_action(
+            action_kind=offered_action,
+            order_ids_from_conversation=conv_order_ids,
+            tools_list=tools_list,
+        )
+        if det_steps:
+            steps.extend(det_steps)
+        result = {**result, "output": det_output}
+        deterministic_action_handled = True
     topic_norm = (topic_coarse or "").strip().lower()
     return_intent = return_intent_in_recent_user_messages(user_text, conversation) or (
         topic_norm == "return_refund"
@@ -416,14 +615,14 @@ def run_react_turn(
     # Programmatic sync uses current-turn ORD_* only by default (avoids re-fetch on unrelated follow-ups).
     # When the shopper is clearly in a return/RMA thread but this line has no ORD_*, use last ORD_* from
     # prior user lines (same gate as return_intent / topic — not for generic order-status chit-chat).
-    oids_for_sync: tuple[str, ...] = tuple(order_ids_current[:3]) if order_ids_current else ()
-    if not oids_for_sync and (return_intent or topic_norm == "return_refund"):
+    skip_programmatic_sync = bare_followup_intent in {"close_turn", "ack_continue"} or deterministic_action_handled
+    oids_for_sync: tuple[str, ...] = ()
+    if not skip_programmatic_sync and order_ids_current:
+        oids_for_sync = tuple(order_ids_current[:3])
+    if not skip_programmatic_sync and not oids_for_sync and (return_intent or topic_norm == "return_refund"):
         conv_ids = collect_order_ids_from_user_messages(user_text, conversation)
         if conv_ids:
             oids_for_sync = tuple(conv_ids[-3:])
-
-    wm = client or WmApiClient()
-    tools_list = list(getattr(ex, "tools", None) or ()) or build_wm_api_tools(wm)
     sync_chunks: list[str] = []
     oids_cap = oids_for_sync
 
@@ -474,15 +673,27 @@ def run_react_turn(
     # Direct LLM answer for pure-policy / chitchat fast-path (no ORD_* anywhere).
     # The system_context already contains the RAG policy block + grounding rules, so
     # a single direct call is sufficient — no tool invocation or multi-step ReAct needed.
-    if no_order_id_query and not sync_chunks:
+    # bare_affirmation also uses this path; it injects chat_history so the LLM knows what
+    # "yes" / "ok" etc. refers to without running the full 15-iteration ReAct loop.
+    if (no_order_id_query or bare_affirmation) and not sync_chunks and not deterministic_action_handled:
         try:
             _fp_llm = ChatOpenAI(
                 model=os.environ.get("OPENAI_MODEL", "gpt-4o-mini"),
                 temperature=0.0,
                 api_key=_fastpath_api_key,
             )
+            # Bare affirmations need conversation history so the LLM understands what the
+            # user is agreeing/declining to — append the formatted chat tail to system_context.
+            if bare_affirmation and chat_history:
+                fp_system = (
+                    system_context
+                    + "\n\nRecent conversation (for context):\n"
+                    + chat_history
+                )
+            else:
+                fp_system = system_context
             _fp_pack = _fp_llm.invoke(
-                [SystemMessage(content=system_context), HumanMessage(content=user_text)],
+                [SystemMessage(content=fp_system), HumanMessage(content=user_text)],
                 config=trace_cfg,
             )
             _fp_out = (_fp_pack.content or "").strip()
@@ -490,6 +701,22 @@ def run_react_turn(
                 result = {**result, "output": _fp_out}
         except Exception:
             pass  # falls through to caller's normalize_react_customer_reply → LLM_ERROR template
+    if bare_affirmation and not (result.get("output") or "").strip():
+        if bare_followup_intent == "close_turn":
+            result = {
+                **result,
+                "output": "Glad I could help. If you need anything else about your order, I am here.",
+            }
+        elif bare_followup_intent == "ack_continue":
+            result = {
+                **result,
+                "output": "Happy to help. I can check tracking details, returns, or connect you to support if needed.",
+            }
+        else:
+            result = {
+                **result,
+                "output": "Thanks for confirming. Tell me what you want to do next, and I can help right away.",
+            }
 
     react_output_before_sync = (result.get("output") or "").strip()
 
