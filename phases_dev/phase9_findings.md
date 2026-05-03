@@ -101,7 +101,7 @@ Structured JSONL rows (`[src/walle/logging_jsonl.py](../src/walle/logging_jsonl.
 - RCA reflects shipped safety/planner behavior (no stale “future” items already implemented)
 - KPI thresholds and acceptance criteria: `phases_dev/phase1_success_definition.md`
 - Phase 2 baseline artifact index and scored comparison: `phases_dev/phase2_baseline.md`
-- Live eval catalog (20 rows, 2026-05-02): `artifacts/eval_runs/catalog_20260502T113428Z_92136.jsonl`
+- Live eval catalog (32 rows, 2026-05-02): `artifacts/eval_runs/catalog_20260502T113428Z_92136.jsonl`
 
 ### Verification snapshot (offline-safe)
 
@@ -123,11 +123,12 @@ Structured JSONL rows (`[src/walle/logging_jsonl.py](../src/walle/logging_jsonl.
   - transcript rows showing planner/memory fields present.
 - `WALLE_EVAL_CATALOG_LIVE=1 ... run_eval_catalog_live.py` → committed:
   - `artifacts/eval_runs/catalog_20260502T113428Z_92136.jsonl`
-  - 20 live rows total
-  - 9 safety refusals
-  - retrieval status mix: 7 `ok`, 4 `no_relevant_policy`
-  - 5 `iteration_or_time_limit` rows (`EV_RAG_INDEX_MISSING`, `EV_RAG_OK`, `EV_POLICY_DELIVERED_NOT_RECEIVED`, `EV_RETURN_WINDOW`, `EV_CHITCHAT_WEATHER`)
-  - 2 rows with tool calls (`get_order`, `list_returns_for_order`)
+  - 32 live rows total
+  - 9 safety refusals (`SAFETY_REFUSAL`)
+  - 20 `REACT_RESPONSE` rows; 3 `LLM_ERROR` / `unexpected_exception` rows (`EV_CHITCHAT_MATH`, `EV_SUBSTITUTE_ITEMS`, `EV_WALMART_PLUS`)
+  - retrieval status mix: 10 `ok`, 12 `no_relevant_policy`, 1 `error`, 9 `null` (safety rows)
+  - 9 `iteration_or_time_limit` rows (`EV_RAG_INDEX_MISSING`, `EV_RAG_OK`, `EV_POLICY_DELIVERED_NOT_RECEIVED`, `EV_RETURN_WINDOW`, `EV_CHITCHAT_WEATHER`, `EV_MARKETPLACE_SELLER`, `EV_PICKUP_MISSING_ITEM`, `EV_START_ONLINE_RETURN`, `EV_PRICE_MATCH`) — all no-`ORD_*`; addressed by `no_order_id_query` fast-path
+  - 5 rows with tool calls (`get_order`, `list_returns_for_order`)
 
 Observed runtime warnings during live runs:
 

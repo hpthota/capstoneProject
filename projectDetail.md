@@ -47,7 +47,7 @@ Remediation waves have been executed and the separate roadmap doc retired. Key f
 - **Phase 2 baseline:** `[phases_dev/phase2_baseline.md](phases_dev/phase2_baseline.md)`, `[phases_dev/phase1_baselining/BasicPyAgent/reports/Phase2_vs_Phase3_Report.md](phases_dev/phase1_baselining/BasicPyAgent/reports/Phase2_vs_Phase3_Report.md)` (§3.5 scored table)
 - **Retrieval/tool/memory/adaptation proof:** `[phases_dev/phase4_retrieval_comparison.md](phases_dev/phase4_retrieval_comparison.md)`, `[phases_dev/phase5_tool_usage.md](phases_dev/phase5_tool_usage.md)`, `[phases_dev/phase6_findings.md](phases_dev/phase6_findings.md)`, `[phases_dev/phase7_findings.md](phases_dev/phase7_findings.md)`
 - **Evaluation report with RCA + fix:** `[phases_dev/phase9_findings.md](phases_dev/phase9_findings.md)`
-- **Live eval catalog JSONL:** `artifacts/eval_runs/catalog_20260502T113428Z_92136.jsonl` (20 rows, 2026-05-02)
+- **Live eval catalog JSONL:** `artifacts/eval_runs/catalog_20260502T113428Z_92136.jsonl` (32 rows, 2026-05-02)
 - **Safety enforcement demo:** `[src/tests/test_eval_catalog_offline.py](src/tests/test_eval_catalog_offline.py)`, `[scripts/phase9_eval_harness.sh](scripts/phase9_eval_harness.sh)`, safety layers in `[src/walle/safety.py](src/walle/safety.py)` and `[src/walle/safety_classifier.py](src/walle/safety_classifier.py)`
 - **Framework usage justification:** LangChain ReAct runtime in `[src/walle/react_runner.py](src/walle/react_runner.py)` and module map in `[src/walle/README.md](src/walle/README.md)`
 
