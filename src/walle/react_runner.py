@@ -389,10 +389,21 @@ def run_react_turn(
         retrieval_status=retrieval_status,
         topic_coarse=topic_coarse,
     )
-    if bare_order_id_only:
+    bootstrap_openai_env_from_streamlit_secrets()
+    _fastpath_api_key = os.environ.get("OPENAI_API_KEY")
+    # Fast-path: pure policy/chitchat with no ORD_* anywhere — skip 15-iteration ReAct loop.
+    # Guard on api_key presence so offline tests (no key) still use FakeAgentExecutor unchanged.
+    no_order_id_query = (
+        bool(_fastpath_api_key)
+        and not order_ids_current
+        and not bare_order_id_only
+        and not collect_order_ids_from_user_messages(user_text, conversation)
+    )
+    if bare_order_id_only or no_order_id_query:
         # ReAct often burns max_iterations on parse-only loops for a lone ORD_* line + long system
         # context (runtime: iteration limit, empty intermediate_steps). Programmatic get_order +
         # summarizer already run below — skip the fragile executor for this shape.
+        # no_order_id_query: pure policy/chitchat — also skip; direct LLM call follows below.
         result = {"output": "", "intermediate_steps": []}
         steps = []
     else:
@@ -459,6 +470,26 @@ def run_react_turn(
             steps.append(
                 (AgentAction(tool="get_order", tool_input=tool_input_repr, log=""), obs_str),
             )
+
+    # Direct LLM answer for pure-policy / chitchat fast-path (no ORD_* anywhere).
+    # The system_context already contains the RAG policy block + grounding rules, so
+    # a single direct call is sufficient — no tool invocation or multi-step ReAct needed.
+    if no_order_id_query and not sync_chunks:
+        try:
+            _fp_llm = ChatOpenAI(
+                model=os.environ.get("OPENAI_MODEL", "gpt-4o-mini"),
+                temperature=0.0,
+                api_key=_fastpath_api_key,
+            )
+            _fp_pack = _fp_llm.invoke(
+                [SystemMessage(content=system_context), HumanMessage(content=user_text)],
+                config=trace_cfg,
+            )
+            _fp_out = (_fp_pack.content or "").strip()
+            if _fp_out:
+                result = {**result, "output": _fp_out}
+        except Exception:
+            pass  # falls through to caller's normalize_react_customer_reply → LLM_ERROR template
 
     react_output_before_sync = (result.get("output") or "").strip()
 

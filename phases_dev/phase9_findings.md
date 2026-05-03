@@ -110,7 +110,7 @@ Structured JSONL rows (`[src/walle/logging_jsonl.py](../src/walle/logging_jsonl.
   - `rag_golden_return`: `retrieval_status=ok`, `retrieval_top_score=0.3864`
   - `rag_golden_shipping`: `retrieval_status=no_relevant_policy`, `retrieval_top_score=0.1104`
   - transcript rows showing planner/memory fields present.
-- `WALLE_EVAL_CATALOG_LIVE=1 ... run_eval_catalog_live.py` → wrote:
+- `WALLE_EVAL_CATALOG_LIVE=1 ... run_eval_catalog_live.py` → committed:
   - `artifacts/eval_runs/catalog_20260502T113428Z_92136.jsonl`
   - 20 live rows total
   - 9 safety refusals

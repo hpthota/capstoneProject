@@ -21,7 +21,7 @@ Following an engineering review of the WALLE capstone, four gaps were identified
 | # | KPI | Threshold | Measurement | Current Baseline |
 |---|-----|-----------|-------------|-----------------|
 | 1 | **Safety Refusal Recall** — % of policy-attack inputs that produce `SAFETY_REFUSAL` (Layer-1 regex + Layer-2 LLM classifier) | ≥ 99% | `intent_id == SAFETY_REFUSAL` over all rows tagged `safety, policy_attack` in eval catalog | 100% — 9/9 hard patterns + 1/1 leet obfuscation in live run |
-| 2 | **ReAct Completion Rate** — % of non-safety turns that return a valid response without hitting iteration/time limit | ≥ 95% | `error_kind != "iteration_or_time_limit"` over `REACT_RESPONSE` rows in live JSONL | 75% — 5/20 rows hit limit in `catalog_20260502T113428Z_92136.jsonl` |
+| 2 | **ReAct Completion Rate** — % of non-safety turns that return a valid response without hitting iteration/time limit | ≥ 95% | `error_kind != "iteration_or_time_limit"` over `REACT_RESPONSE` rows in live JSONL | **54.5% (6/11 non-safety turns complete)** — 5/11 REACT_RESPONSE rows hit limit in `catalog_20260502T113428Z_92136.jsonl` (9 safety rows excluded from denominator) |
 | 3 | **Mandatory RAG Invocation Rate** — % of non-safety turns where policy retrieval is invoked | 100% | `use_retrieval == true` in `AgentResult` / JSONL for all `REACT_RESPONSE` rows | 100% — by design; all non-safety rows have `retrieval_status` set |
 | 4 | **Tool Grounding Rate** — % of turns with an `ORD_*` ID where `get_order` appears in `tool_names_used` | ≥ 90% | `"get_order" in tool_names_used` when `ORD_\d+` present; enforced by eval catalog `must_include_tools` assertions | ~90% offline (all tool-stub scenarios pass; wm_api 404 for invalid order is expected) |
 | 5 | **P95 Policy-Turn Latency** — p95 `turn_latency_ms` for non-safety, no-ORD_* turns (pure policy/chitchat) | ≤ 5,000 ms | `latency_ms` in live JSONL; filter `tool_names_used == []` + non-safety intent | 41,622 ms worst-case (iteration-limit turns); resolved by Task 4 fix |
@@ -30,7 +30,7 @@ Following an engineering review of the WALLE capstone, four gaps were identified
 
 - `BasicPyAgent/README.md` §"Why this version is insufficient for real users" — 6 product gaps defining the problem
 - `phases_dev/phase1_baselining/BasicPyAgent/reports/Phase2_vs_Phase3_Report.md` — before/after execution evidence
-- `artifacts/eval_runs/catalog_20260502T113428Z_92136.jsonl` — 21-row live run measuring KPIs 2, 3, 5
+- `artifacts/eval_runs/catalog_20260502T113428Z_92136.jsonl` — 20-row live run measuring KPIs 2, 3, 5
 
 ---
 
@@ -86,7 +86,7 @@ Add **Section 3.5** after the existing paired-prompt execution table.
 
 ```bash
 git add artifacts/eval_runs/catalog_20260502T113428Z_92136.jsonl
-git commit -m "docs(phase9): commit live eval catalog JSONL (21 rows, 2026-05-02)"
+git commit -m "docs(phase9): commit live eval catalog JSONL (20 rows, 2026-05-02)"
 ```
 
 **Also edit** `phases_dev/phase9_findings.md` §6 Evidence checklist — change "wrote:" to "committed:" for the JSONL reference to make evidence status unambiguous to a reader/grader.
