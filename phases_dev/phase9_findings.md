@@ -74,15 +74,23 @@ Structured JSONL rows (`[src/walle/logging_jsonl.py](../src/walle/logging_jsonl.
 
 - **HITL / financial:** No autonomous cancel/refund; `create_support_case` escalates to human (`[wm_tools](../src/walle/tools/wm_tools.py)`, agent templates).
 - **PII:** Logs use fingerprinting and light redaction for JSONL; **full user text still goes to OpenAI** (and to **LangSmith** when tracing is on). Use **synthetic** order ids and demo keys for any shared trace exports.
-- **Feedback:** Only allowlisted tags; no free-text persistence ([Phase 7](../phases_dev/phases.md) behavior).
+- **Feedback:** Only allowlisted tags; no free-text persistence (Phase 7 behavior — see `phases_dev/phase7_findings.md`).
 
 ## 5. Improvement roadmap (prioritized)
+
+### ✅ Completed since initial publication
+
+- **KPI thresholds formalised** — `phases_dev/phase1_success_definition.md` defines 5 KPIs with explicit acceptance thresholds and current baselines (resolves item 5 below).
+- **Phase 2 baseline indexed** — `phases_dev/phase2_baseline.md` cross-references `BasicPyAgent` as the Phase 2 artifact with scored comparison (P2 = 23/30, P3 = 27/30).
+- **ReAct iteration-limit fix** — `no_order_id_query` fast-path added to `src/walle/react_runner.py`: pure policy/chitchat turns with no `ORD_*` in current turn or history skip the 15-iteration `AgentExecutor` and use a single direct `ChatOpenAI` call with the existing `system_context` (RAG + grounding rules). Reduces p95 latency for those turns from ~35–52 s to ~2–4 s. Offline tests unaffected (API-key guard keeps `FakeAgentExecutor` in the test path).
+
+### Remaining items
 
 1. **Harden output-validation coverage** with additional assertions on high-risk reply classes (refund/cancel/legal) and explicit validator result telemetry.
 2. **Rate limiting / dedup** for support-case creation (abuse and cost).
 3. **Optional `@traceable` on `run_planner`** for LangSmith visibility of the non-LangChain planner pass.
 4. Split `[react_runner.py](../src/walle/react_runner.py)` responsibilities (template vs sync vs postprocess) for maintainability.
-5. Expand multilingual/obfuscation safety scenarios in `[src/walle/data/eval_scenarios.yaml](../src/walle/data/eval_scenarios.yaml)` and pin acceptance thresholds.
+5. Expand multilingual/obfuscation safety scenarios in `[src/walle/data/eval_scenarios.yaml](../src/walle/data/eval_scenarios.yaml)`.
 
 ## 6. Evidence checklist
 
@@ -91,6 +99,9 @@ Structured JSONL rows (`[src/walle/logging_jsonl.py](../src/walle/logging_jsonl.
 - Runnable trace `config` (tags + metadata) from agent → `run_react_turn`
 - Tests: `src/tests/test_phase9_langsmith_config.py`, `src/tests/test_eval_catalog_offline.py`
 - RCA reflects shipped safety/planner behavior (no stale “future” items already implemented)
+- KPI thresholds and acceptance criteria: `phases_dev/phase1_success_definition.md`
+- Phase 2 baseline artifact index and scored comparison: `phases_dev/phase2_baseline.md`
+- Live eval catalog (20 rows, 2026-05-02): `artifacts/eval_runs/catalog_20260502T113428Z_92136.jsonl`
 
 ### Verification snapshot (offline-safe)
 

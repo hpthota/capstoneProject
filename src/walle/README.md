@@ -68,7 +68,7 @@ flowchart TD
 | Planner LLM       | `[llm_client.py](llm_client.py)`                       | `OpenAIChatClient` (cached SDK) for planner completions.                            |
 | Prompt strategies | `[prompts.py](prompts.py)`                             | `PromptStrategy`, RAG / feedback rules text.                                        |
 | Fixed copy        | `[templates.py](templates.py)`                         | Refusal, error, iteration-limit, WM API unavailable, validation disclaimer strings. |
-| ReAct runtime     | `[react_runner.py](react_runner.py)`                   | `AgentExecutor`, programmatic sync + summarizer, step metadata, trace config.       |
+| ReAct runtime     | `[react_runner.py](react_runner.py)`                   | `AgentExecutor`, programmatic sync + summarizer, step metadata, trace config. Policy fast-path (`no_order_id_query`) bypasses executor for no-`ORD_*` turns. |
 | ReAct template    | `[react_template.py](react_template.py)`               | ReAct scratchpad `PromptTemplate`; chat history formatters for ReAct/planner.       |
 | HTTP tools        | `[wm_api_client.py](wm_api_client.py)`                 | Sync httpx client to `wm_api`; error envelopes, truncation.                         |
 | LangChain tools   | `[tools/wm_tools.py](tools/wm_tools.py)`               | Tool definitions bound to `WmApiClient`.                                            |
@@ -87,10 +87,11 @@ flowchart TD
 
 | File                                                           | Role                                              |
 | -------------------------------------------------------------- | ------------------------------------------------- |
-| `[scripts/compare_retrieval.py](scripts/compare_retrieval.py)` | Compare retrieval behavior / bundles.             |
-| `[scripts/compare_prompts.py](scripts/compare_prompts.py)`     | Compare prompt strategies offline.                |
-| `[scripts/phase6_live_eval.py](scripts/phase6_live_eval.py)`   | Live-ish evaluation harness for planner + memory. |
-| `[scripts/demoREADME.md](scripts/demoREADME.md)`               | End-to-end and phase-specific demo runbook.       |
+| `[scripts/compare_retrieval.py](scripts/compare_retrieval.py)`         | Compare retrieval behavior / bundles.                                          |
+| `[scripts/compare_prompts.py](scripts/compare_prompts.py)`             | Compare prompt strategies offline.                                             |
+| `[scripts/phase6_live_eval.py](scripts/phase6_live_eval.py)`           | Live-ish evaluation harness for planner + memory.                             |
+| `[scripts/run_eval_catalog_live.py](scripts/run_eval_catalog_live.py)` | Live catalog run (`WALLE_EVAL_CATALOG_LIVE=1`) → `artifacts/eval_runs/*.jsonl`. |
+| `[scripts/demoREADME.md](scripts/demoREADME.md)`                       | End-to-end and phase-specific demo runbook.                                    |
 
 
 ### Package `tools`
