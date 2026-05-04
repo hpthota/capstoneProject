@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from datetime import datetime
 from typing import Any
 
 from langchain.agents import AgentExecutor, create_react_agent
@@ -22,6 +23,9 @@ from .react_template import (
 )
 from .tools.wm_tools import build_wm_api_tools
 from .wm_api_client import WmApiClient
+
+# Walmart Standard Return Policy: 90-day window for Walmart.com purchases.
+_RETURN_WINDOW_DAYS = 90
 
 
 def _escape_braces_for_prompt_template(text: str) -> str:
@@ -336,6 +340,86 @@ def _parse_tool_observation(obs: str) -> dict[str, Any] | None:
     except (json.JSONDecodeError, TypeError):
         return None
     return data if isinstance(data, dict) else None
+
+
+def _parse_order_date_iso(value: Any) -> datetime | None:
+    if value is None:
+        return None
+    s = str(value).strip()
+    if not s:
+        return None
+    try:
+        return datetime.fromisoformat(s)
+    except ValueError:
+        return None
+
+
+def _extract_orders_from_combined(combined: str) -> list[dict[str, Any]]:
+    """Pull parseable order JSON objects from the ``## Order ORD_…`` sections of the bundle."""
+    out: list[dict[str, Any]] = []
+    if not combined:
+        return out
+    for chunk in combined.split("\n\n"):
+        if "## Order" not in chunk:
+            continue
+        body = chunk.split("\n", 1)[-1] if "\n" in chunk else chunk
+        parsed = _parse_tool_observation(body)
+        if isinstance(parsed, dict) and parsed.get("order_id"):
+            out.append(parsed)
+    return out
+
+
+def build_return_eligibility_block(
+    combined: str,
+    *,
+    now: datetime | None = None,
+    window_days: int = _RETURN_WINDOW_DAYS,
+) -> tuple[str, list[dict[str, Any]]]:
+    """
+    Build a deterministic eligibility verdict block from order JSON in the summarizer bundle.
+
+    Returns ``(block_text, verdicts)`` where ``verdicts`` is a list of dicts with keys
+    ``order_id``, ``order_date``, ``age_days``, ``eligible``. ``block_text`` is empty
+    when no parseable order with a usable ``order_date`` is present.
+    """
+    orders = _extract_orders_from_combined(combined)
+    if not orders:
+        return "", []
+    cur = now or datetime.now()
+    verdicts: list[dict[str, Any]] = []
+    for order in orders:
+        od = _parse_order_date_iso(order.get("order_date"))
+        if od is None:
+            continue
+        age_days = (cur - od).days
+        verdicts.append({
+            "order_id": str(order.get("order_id", "")),
+            "order_date": str(order.get("order_date", "")),
+            "age_days": int(age_days),
+            "eligible": age_days <= window_days,
+        })
+    if not verdicts:
+        return "", []
+    today_str = cur.strftime("%Y-%m-%d")
+    lines = [
+        "## Return eligibility (deterministic, computed by the system — authoritative)",
+        f"Today's date: {today_str}",
+        f"Walmart Standard Return Policy: {window_days}-day return window for Walmart.com purchases.",
+    ]
+    for v in verdicts:
+        verdict = "ELIGIBLE" if v["eligible"] else "NOT ELIGIBLE — past 90-day window"
+        lines.append(
+            f"- order_id={v['order_id']} | order_date={v['order_date']} | "
+            f"days_since_order={v['age_days']} | verdict: {verdict}"
+        )
+    if any(not v["eligible"] for v in verdicts):
+        lines.append(
+            "Instruction: For any order with verdict NOT ELIGIBLE, do NOT confirm, imply, or narrate "
+            "that a return has been requested or created. Tell the customer the order is past the "
+            "90-day Walmart standard return window and offer to open a support ticket for a human agent. "
+            "Ignore any pre-existing return rows in the bundle for that order — they do not override this verdict."
+        )
+    return "\n".join(lines), verdicts
 
 
 _WM_API_TRANSPORT_ERROR_KINDS = frozenset({"unreachable", "timeout"})
@@ -716,6 +800,9 @@ def run_react_turn(
                     continue
                 tin = (getattr(action, "tool_input", None) or "").strip() or "order"
                 combined += "\n\n" + f"## Returns for {tin}\n{obs}"
+        eligibility_block, _eligibility_verdicts = build_return_eligibility_block(combined)
+        if return_intent and eligibility_block:
+            combined += "\n\n" + eligibility_block
         bootstrap_openai_env_from_streamlit_secrets()
         api_key = os.environ.get("OPENAI_API_KEY")
         forced_out = ""
@@ -749,6 +836,10 @@ def run_react_turn(
                     "If the customer's topic is returns or RMA, lead with **return** facts from the Returns section; "
                     "use Order JSON only as supporting context (do not ignore Returns). "
                     "Use ONLY facts present in the JSON blocks; never invent return rows, status, or refunds. "
+                    "If the bundle has a **## Return eligibility (deterministic** block, that verdict is **authoritative** "
+                    "and overrides any pre-existing Returns row: when verdict is NOT ELIGIBLE, do NOT confirm or imply a "
+                    "return has been requested or created — tell the customer the order is past the 90-day Walmart "
+                    "standard return window and offer to open a support ticket for a human agent. "
                     "If the customer is asking to cancel or stop waiting, do not repeat order status as the whole answer—"
                     "say cancellation needs a human agent, offer a support ticket (case id), and do not claim cancelled."
                 ) + policy_tail
