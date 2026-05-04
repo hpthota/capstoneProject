@@ -129,6 +129,13 @@ Runs offline-safe suites:
 - Phase 8 readiness
 - Phase 9 LangSmith config tests (no network required)
 
+Offline harness/gate scripts also force deterministic env:
+- `OPENAI_API_KEY=""`
+- `LANGCHAIN_TRACING_V2=false`
+- empty `LANGCHAIN_API_KEY` and `LANGSMITH_API_KEY`
+
+This keeps regressions stable and avoids unintended live fast-path behavior during evaluator runs.
+
 ### Phase 9 — Optional live catalog run
 
 ```bash
@@ -151,6 +158,12 @@ PYTHONPATH=src python src/walle/scripts/run_eval_catalog_live.py
   - `src/walle/scripts/run_eval_catalog_live.py`
   - `src/walle/scripts/compare_prompts.py`
   - `src/walle/scripts/compare_retrieval.py`
+
+Fast-path scope note (for interpreting demo outcomes):
+- ReAct bypass is intentionally limited to:
+  - bare `ORD_*` continuity turn, and
+  - bare vague follow-ups (`yes/ok/sure/please/no thanks/that's all`).
+- Generic no-order prompts still execute via normal ReAct/executor flow.
 
 ## 5) Common Troubleshooting
 

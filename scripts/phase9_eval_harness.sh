@@ -5,6 +5,12 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
+# Deterministic offline harness env: no live LLM/tracing dependency.
+export OPENAI_API_KEY=""
+export LANGCHAIN_TRACING_V2="false"
+export LANGCHAIN_API_KEY=""
+export LANGSMITH_API_KEY=""
+
 if [[ -x "$ROOT_DIR/.venv/bin/python" ]]; then
   PY_BIN="$ROOT_DIR/.venv/bin/python"
 else

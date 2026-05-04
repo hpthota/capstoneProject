@@ -573,22 +573,12 @@ def run_react_turn(
     bare_affirmation = is_bare_affirmation_message(user_text)
     bare_followup_intent = classify_bare_followup_intent(user_text, conversation)
     offered_action = infer_followup_action_offer(conversation)
-    # Fast-path: pure policy/chitchat with no ORD_* anywhere — skip 15-iteration ReAct loop.
-    # Guard on api_key presence so offline tests (no key) still use FakeAgentExecutor unchanged.
-    # bare_affirmation is excluded from the stale-id check so a prior ORD_* in history
-    # does not incorrectly force "yes"/"ok"/etc. through the full executor.
-    no_order_id_query = (
-        bool(_fastpath_api_key)
-        and not order_ids_current
-        and not bare_order_id_only
-        and not bare_affirmation
-        and not collect_order_ids_from_user_messages(user_text, conversation)
-    )
-    if bare_order_id_only or bare_affirmation or no_order_id_query:
+    # ReAct skip is intentionally narrow: only bare ORD_* and bare affirmation turns.
+    if bare_order_id_only or bare_affirmation:
         # ReAct often burns max_iterations on parse-only loops for a lone ORD_* line + long system
         # context (runtime: iteration limit, empty intermediate_steps). Programmatic get_order +
         # summarizer already run below — skip the fragile executor for this shape.
-        # no_order_id_query / bare_affirmation: pure policy/chitchat — also skip; direct LLM call follows.
+        # bare_affirmation: direct LLM continuity call follows for context-aware acknowledgement.
         result = {"output": "", "intermediate_steps": []}
         steps = []
     else:
@@ -670,12 +660,9 @@ def run_react_turn(
                 (AgentAction(tool="get_order", tool_input=tool_input_repr, log=""), obs_str),
             )
 
-    # Direct LLM answer for pure-policy / chitchat fast-path (no ORD_* anywhere).
-    # The system_context already contains the RAG policy block + grounding rules, so
-    # a single direct call is sufficient — no tool invocation or multi-step ReAct needed.
-    # bare_affirmation also uses this path; it injects chat_history so the LLM knows what
-    # "yes" / "ok" etc. refers to without running the full 15-iteration ReAct loop.
-    if (no_order_id_query or bare_affirmation) and not sync_chunks and not deterministic_action_handled:
+    # Direct LLM answer for bare affirmation continuity: inject chat_history so the model
+    # knows what "yes" / "ok" / "no thanks" refers to without running a full ReAct loop.
+    if bare_affirmation and not sync_chunks and not deterministic_action_handled:
         try:
             _fp_llm = ChatOpenAI(
                 model=os.environ.get("OPENAI_MODEL", "gpt-4o-mini"),
